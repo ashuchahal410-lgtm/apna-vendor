@@ -5,8 +5,10 @@ import {
   ArrowRight, BarChart3, Bell, CalendarDays, Camera, Check, ChevronDown,
   Clock3, Edit3, Heart, Languages, LocateFixed, MapPin, Menu, Navigation,
   Pause, Phone, Play, Search, Share2, ShoppingBag, Star, Store, Volume2,
-  X, Navigation2, RotateCcw, UserRound
+  X, Navigation2, RotateCcw, UserRound, LockKeyhole, ShieldCheck, AlertTriangle,
+  LogOut
 } from 'lucide-react'
+import { supabase, supabaseConfigured } from './lib/supabase'
 
 const categories = [
   { id: 'vegetables', name: 'Vegetables', hindi: 'सब्ज़ी', icon: '🥦', color: '#dff5e8' },
@@ -216,30 +218,30 @@ function collectReadableText(language) {
 }
 
 const sampleVendors = [
-  { id: 1, name: 'Sharma Fresh Sabzi', owner: 'Rakesh Sharma', category: 'vegetables', icon: '🥦', rating: 4.8, reviews: 124, distance: '0.4 km', lat: 28.4595, lng: 77.0266, available: true, price: '₹20–₹100', time: '6:00 AM – 10:00 PM', moving: false, address: 'Sector 14, near HUDA Market', phone: '' },
-  { id: 2, name: 'Meena Phalwala', owner: 'Meena Devi', category: 'fruits', icon: '🍎', rating: 4.9, reviews: 89, distance: '0.7 km', lat: 28.4621, lng: 77.0302, available: true, price: '₹30–₹150', time: '7:00 AM – 8:00 PM', moving: true, address: 'Old Railway Road', phone: '' },
-  { id: 3, name: 'Mochi Ram Lal', owner: 'Ram Lal', category: 'cobbler', icon: '👞', rating: 4.6, reviews: 67, distance: '0.9 km', lat: 28.4548, lng: 77.0318, available: true, price: '₹30–₹200', time: '9:00 AM – 7:00 PM', moving: false, address: 'Sector 15 market', phone: '' },
-  { id: 4, name: 'Gurgaon Momos Corner', owner: 'Suresh Kumar', category: 'street-food', icon: '🥟', rating: 4.7, reviews: 156, distance: '1.1 km', lat: 28.4567, lng: 77.0208, available: true, price: '₹20–₹100', time: '4:00 PM – 11:00 PM', moving: false, address: 'Sector 12 chowk', phone: '' },
-  { id: 5, name: 'Kuldeep Fruit Cart', owner: 'Kuldeep Singh', category: 'fruits', icon: '🍊', rating: 4.5, reviews: 52, distance: '1.3 km', lat: 28.4662, lng: 77.0218, available: false, price: '₹30–₹140', time: '6:30 AM – 9:00 PM', moving: true, address: 'Sushant Lok', phone: '' },
-  { id: 6, name: 'Chai & Pakoda Junction', owner: 'Bablu Yadav', category: 'tea', icon: '☕', rating: 4.8, reviews: 203, distance: '1.5 km', lat: 28.4518, lng: 77.0362, available: true, price: '₹10–₹80', time: '7:00 AM – 9:30 PM', moving: false, address: 'Sector 15 bus stand', phone: '' },
-  { id: 7, name: 'Goyal Sabzi Centre', owner: 'Pawan Goyal', category: 'vegetables', icon: '🥬', rating: 4.7, reviews: 96, distance: '1.6 km', lat: 28.4608, lng: 77.0381, available: true, price: '₹25–₹120', time: '6:30 AM – 9:30 PM', moving: false, address: 'Sector 14 Dayal Market', phone: '' },
-  { id: 8, name: 'Kisan Hari Sabzi', owner: 'Mohan Lal', category: 'vegetables', icon: '🫛', rating: 4.4, reviews: 48, distance: '1.8 km', lat: 28.4658, lng: 77.0338, available: false, price: '₹20–₹90', time: '7:00 AM – 8:00 PM', moving: true, address: 'Sector 16 roadside', phone: '' },
-  { id: 9, name: 'Ritu Fruit House', owner: 'Ritu Sharma', category: 'fruits', icon: '🍉', rating: 4.6, reviews: 74, distance: '2.0 km', lat: 28.4498, lng: 77.0241, available: true, price: '₹40–₹180', time: '8:00 AM – 9:00 PM', moving: false, address: 'Sector 12, Bhim Nagar', phone: '' },
-  { id: 10, name: 'Janta Mochi Shop', owner: 'Vijay Kumar', category: 'cobbler', icon: '👢', rating: 4.5, reviews: 61, distance: '1.7 km', lat: 28.4526, lng: 77.0169, available: true, price: '₹40–₹220', time: '10:00 AM – 8:00 PM', moving: false, address: 'Civil Lines chowk', phone: '' },
-  { id: 11, name: 'Nanu Chain & Zip Repair', owner: 'Nanu Khan', category: 'zip-lock', icon: '🔗', rating: 4.8, reviews: 86, distance: '0.8 km', lat: 28.4579, lng: 77.0345, available: true, price: '₹30–₹150', time: '9:00 AM – 8:00 PM', moving: false, address: 'Sector 15 Market', phone: '' },
-  { id: 12, name: 'Mobile Zipwala', owner: 'Imran Sheikh', category: 'zip-lock', icon: '🧷', rating: 4.4, reviews: 39, distance: '1.9 km', lat: 28.4674, lng: 77.0277, available: true, price: '₹20–₹120', time: '10:00 AM – 7:30 PM', moving: true, address: 'Sohna Road', phone: '' },
-  { id: 13, name: 'Suraj Bartan Repair', owner: 'Suraj Prakash', category: 'utensils', icon: '🍲', rating: 4.7, reviews: 58, distance: '1.2 km', lat: 28.4632, lng: 77.0182, available: true, price: '₹50–₹300', time: '9:00 AM – 6:30 PM', moving: false, address: 'Rajiv Nagar', phone: '' },
-  { id: 14, name: 'Kalaiya Metal Mender', owner: 'Shiv Ram', category: 'utensils', icon: '🥘', rating: 4.3, reviews: 31, distance: '2.3 km', lat: 28.4511, lng: 77.0404, available: false, price: '₹80–₹350', time: '10:00 AM – 6:00 PM', moving: false, address: 'Old Gurugram', phone: '' },
-  { id: 15, name: 'Neha Boutique Tailor', owner: 'Neha Sharma', category: 'tailor', icon: '🧵', rating: 4.9, reviews: 112, distance: '1.4 km', lat: 28.4494, lng: 77.0332, available: true, price: '₹100–₹800', time: '9:30 AM – 8:00 PM', moving: false, address: 'Sector 14 Shopping Lane', phone: '' },
-  { id: 16, name: 'Rafiq Tailoring Point', owner: 'Rafiq Ahmed', category: 'tailor', icon: '✂️', rating: 4.6, reviews: 79, distance: '2.1 km', lat: 28.4638, lng: 77.0242, available: true, price: '₹80–₹700', time: '10:00 AM – 9:00 PM', moving: false, address: 'Shivaji Nagar', phone: '' },
-  { id: 17, name: 'Desi Cycle Works', owner: 'Ajay Kumar', category: 'cycle', icon: '🚲', rating: 4.7, reviews: 105, distance: '0.6 km', lat: 28.4584, lng: 77.0228, available: true, price: '₹50–₹500', time: '8:00 AM – 8:00 PM', moving: false, address: 'Near Gurgaon Bus Stand', phone: '' },
-  { id: 18, name: 'Soni Cycle Mechanic', owner: 'Gopal Soni', category: 'cycle', icon: '🛠️', rating: 4.5, reviews: 44, distance: '1.8 km', lat: 28.4681, lng: 77.0327, available: true, price: '₹40–₹450', time: '9:00 AM – 7:00 PM', moving: true, address: 'Sector 17 Road', phone: '' },
-  { id: 19, name: 'Sharma Electric Works', owner: 'Deepak Sharma', category: 'electrical', icon: '⚡', rating: 4.8, reviews: 132, distance: '1.0 km', lat: 28.4557, lng: 77.0271, available: true, price: '₹150–₹1,500', time: '8:00 AM – 9:00 PM', moving: false, address: 'Sector 15 Part 1', phone: '' },
-  { id: 20, name: 'Gurugram Wireman', owner: 'Arjun Yadav', category: 'electrical', icon: '🔌', rating: 4.6, reviews: 91, distance: '2.2 km', lat: 28.4604, lng: 77.0412, available: true, price: '₹100–₹1,200', time: '7:30 AM – 8:30 PM', moving: true, address: 'Jacobpura', phone: '' },
-  { id: 21, name: 'Dilli Hatti Chaat', owner: 'Sunny Gupta', category: 'street-food', icon: '🥙', rating: 4.7, reviews: 188, distance: '1.5 km', lat: 28.4646, lng: 77.0201, available: true, price: '₹30–₹150', time: '3:00 PM – 10:30 PM', moving: true, address: 'Sector 14 Park', phone: '' },
-  { id: 22, name: 'Raju Kachori Wala', owner: 'Raju Verma', category: 'street-food', icon: '🫓', rating: 4.5, reviews: 143, distance: '2.4 km', lat: 28.4479, lng: 77.0288, available: false, price: '₹20–₹100', time: '8:00 AM – 12:00 PM', moving: false, address: 'Old DLF Colony', phone: '' },
-  { id: 23, name: 'Anand General Store', owner: 'Anand Bansal', category: 'general', icon: '🛒', rating: 4.6, reviews: 76, distance: '0.9 km', lat: 28.4612, lng: 77.0294, available: true, price: '₹10–₹500', time: '7:00 AM – 10:00 PM', moving: false, address: 'Sector 14 Market', phone: '' },
-  { id: 24, name: 'Gaonwala Fresh Milk', owner: 'Dinesh Jat', category: 'milk', icon: '🥛', rating: 4.9, reviews: 118, distance: '1.7 km', lat: 28.4535, lng: 77.0391, available: true, price: '₹25–₹120', time: '5:30 AM – 9:00 AM', moving: true, address: 'Sector 15 Extension', phone: '' },
+  { id: 1, name: 'Sharma Fresh Sabzi', owner: 'Rakesh Sharma', category: 'vegetables', icon: '🥦', rating: 4.8, reviews: 124, distance: '0.4 km', lat: 28.4595, lng: 77.0266, available: true, price: '₹20–₹100', time: '6:00 AM – 10:00 PM', moving: false, address: 'Sector 14, near HUDA Market', phone: '+91 98765 40001', email: 'sharma.fresh@example.demo' },
+  { id: 2, name: 'Meena Phalwala', owner: 'Meena Devi', category: 'fruits', icon: '🍎', rating: 4.9, reviews: 89, distance: '0.7 km', lat: 28.4621, lng: 77.0302, available: true, price: '₹30–₹150', time: '7:00 AM – 8:00 PM', moving: true, address: 'Old Railway Road', phone: '+91 98765 40002', email: 'meena.fruits@example.demo' },
+  { id: 3, name: 'Mochi Ram Lal', owner: 'Ram Lal', category: 'cobbler', icon: '👞', rating: 4.6, reviews: 67, distance: '0.9 km', lat: 28.4548, lng: 77.0318, available: true, price: '₹30–₹200', time: '9:00 AM – 7:00 PM', moving: false, address: 'Sector 15 market', phone: '+91 98765 40003', email: 'ramlal.mochi@example.demo' },
+  { id: 4, name: 'Gurgaon Momos Corner', owner: 'Suresh Kumar', category: 'street-food', icon: '🥟', rating: 4.7, reviews: 156, distance: '1.1 km', lat: 28.4567, lng: 77.0208, available: true, price: '₹20–₹100', time: '4:00 PM – 11:00 PM', moving: false, address: 'Sector 12 chowk', phone: '+91 98765 40004', email: 'momos.corner@example.demo' },
+  { id: 5, name: 'Kuldeep Fruit Cart', owner: 'Kuldeep Singh', category: 'fruits', icon: '🍊', rating: 4.5, reviews: 52, distance: '1.3 km', lat: 28.4662, lng: 77.0218, available: false, price: '₹30–₹140', time: '6:30 AM – 9:00 PM', moving: true, address: 'Sushant Lok', phone: '+91 98765 40005', email: 'kuldeep.fruits@example.demo' },
+  { id: 6, name: 'Chai & Pakoda Junction', owner: 'Bablu Yadav', category: 'tea', icon: '☕', rating: 4.8, reviews: 203, distance: '1.5 km', lat: 28.4518, lng: 77.0362, available: true, price: '₹10–₹80', time: '7:00 AM – 9:30 PM', moving: false, address: 'Sector 15 bus stand', phone: '+91 98765 40006', email: 'bablu.chai@example.demo' },
+  { id: 7, name: 'Goyal Sabzi Centre', owner: 'Pawan Goyal', category: 'vegetables', icon: '🥬', rating: 4.7, reviews: 96, distance: '1.6 km', lat: 28.4608, lng: 77.0381, available: true, price: '₹25–₹120', time: '6:30 AM – 9:30 PM', moving: false, address: 'Sector 14 Dayal Market', phone: '+91 98765 40007', email: 'goyal.sabzi@example.demo' },
+  { id: 8, name: 'Kisan Hari Sabzi', owner: 'Mohan Lal', category: 'vegetables', icon: '🫛', rating: 4.4, reviews: 48, distance: '1.8 km', lat: 28.4658, lng: 77.0338, available: false, price: '₹20–₹90', time: '7:00 AM – 8:00 PM', moving: true, address: 'Sector 16 roadside', phone: '+91 98765 40008', email: 'kisan.hari@example.demo' },
+  { id: 9, name: 'Ritu Fruit House', owner: 'Ritu Sharma', category: 'fruits', icon: '🍉', rating: 4.6, reviews: 74, distance: '2.0 km', lat: 28.4498, lng: 77.0241, available: true, price: '₹40–₹180', time: '8:00 AM – 9:00 PM', moving: false, address: 'Sector 12, Bhim Nagar', phone: '+91 98765 40009', email: 'ritu.fruit@example.demo' },
+  { id: 10, name: 'Janta Mochi Shop', owner: 'Vijay Kumar', category: 'cobbler', icon: '👢', rating: 4.5, reviews: 61, distance: '1.7 km', lat: 28.4526, lng: 77.0169, available: true, price: '₹40–₹220', time: '10:00 AM – 8:00 PM', moving: false, address: 'Civil Lines chowk', phone: '+91 98765 40010', email: 'janta.mochi@example.demo' },
+  { id: 11, name: 'Nanu Chain & Zip Repair', owner: 'Nanu Khan', category: 'zip-lock', icon: '🔗', rating: 4.8, reviews: 86, distance: '0.8 km', lat: 28.4579, lng: 77.0345, available: true, price: '₹30–₹150', time: '9:00 AM – 8:00 PM', moving: false, address: 'Sector 15 Market', phone: '+91 98765 40011', email: 'nanu.repair@example.demo' },
+  { id: 12, name: 'Mobile Zipwala', owner: 'Imran Sheikh', category: 'zip-lock', icon: '🧷', rating: 4.4, reviews: 39, distance: '1.9 km', lat: 28.4674, lng: 77.0277, available: true, price: '₹20–₹120', time: '10:00 AM – 7:30 PM', moving: true, address: 'Sohna Road', phone: '+91 98765 40012', email: 'imran.zip@example.demo' },
+  { id: 13, name: 'Suraj Bartan Repair', owner: 'Suraj Prakash', category: 'utensils', icon: '🍲', rating: 4.7, reviews: 58, distance: '1.2 km', lat: 28.4632, lng: 77.0182, available: true, price: '₹50–₹300', time: '9:00 AM – 6:30 PM', moving: false, address: 'Rajiv Nagar', phone: '+91 98765 40013', email: 'suraj.bartan@example.demo' },
+  { id: 14, name: 'Kalaiya Metal Mender', owner: 'Shiv Ram', category: 'utensils', icon: '🥘', rating: 4.3, reviews: 31, distance: '2.3 km', lat: 28.4511, lng: 77.0404, available: false, price: '₹80–₹350', time: '10:00 AM – 6:00 PM', moving: false, address: 'Old Gurugram', phone: '+91 98765 40014', email: 'shiv.metal@example.demo' },
+  { id: 15, name: 'Neha Boutique Tailor', owner: 'Neha Sharma', category: 'tailor', icon: '🧵', rating: 4.9, reviews: 112, distance: '1.4 km', lat: 28.4494, lng: 77.0332, available: true, price: '₹100–₹800', time: '9:30 AM – 8:00 PM', moving: false, address: 'Sector 14 Shopping Lane', phone: '+91 98765 40015', email: 'neha.tailor@example.demo' },
+  { id: 16, name: 'Rafiq Tailoring Point', owner: 'Rafiq Ahmed', category: 'tailor', icon: '✂️', rating: 4.6, reviews: 79, distance: '2.1 km', lat: 28.4638, lng: 77.0242, available: true, price: '₹80–₹700', time: '10:00 AM – 9:00 PM', moving: false, address: 'Shivaji Nagar', phone: '+91 98765 40016', email: 'rafiq.tailor@example.demo' },
+  { id: 17, name: 'Desi Cycle Works', owner: 'Ajay Kumar', category: 'cycle', icon: '🚲', rating: 4.7, reviews: 105, distance: '0.6 km', lat: 28.4584, lng: 77.0228, available: true, price: '₹50–₹500', time: '8:00 AM – 8:00 PM', moving: false, address: 'Near Gurgaon Bus Stand', phone: '+91 98765 40017', email: 'ajay.cycle@example.demo' },
+  { id: 18, name: 'Soni Cycle Mechanic', owner: 'Gopal Soni', category: 'cycle', icon: '🛠️', rating: 4.5, reviews: 44, distance: '1.8 km', lat: 28.4681, lng: 77.0327, available: true, price: '₹40–₹450', time: '9:00 AM – 7:00 PM', moving: true, address: 'Sector 17 Road', phone: '+91 98765 40018', email: 'gopal.cycle@example.demo' },
+  { id: 19, name: 'Sharma Electric Works', owner: 'Deepak Sharma', category: 'electrical', icon: '⚡', rating: 4.8, reviews: 132, distance: '1.0 km', lat: 28.4557, lng: 77.0271, available: true, price: '₹150–₹1,500', time: '8:00 AM – 9:00 PM', moving: false, address: 'Sector 15 Part 1', phone: '+91 98765 40019', email: 'deepak.electric@example.demo' },
+  { id: 20, name: 'Gurugram Wireman', owner: 'Arjun Yadav', category: 'electrical', icon: '🔌', rating: 4.6, reviews: 91, distance: '2.2 km', lat: 28.4604, lng: 77.0412, available: true, price: '₹100–₹1,200', time: '7:30 AM – 8:30 PM', moving: true, address: 'Jacobpura', phone: '+91 98765 40020', email: 'arjun.wire@example.demo' },
+  { id: 21, name: 'Dilli Hatti Chaat', owner: 'Sunny Gupta', category: 'street-food', icon: '🥙', rating: 4.7, reviews: 188, distance: '1.5 km', lat: 28.4646, lng: 77.0201, available: true, price: '₹30–₹150', time: '3:00 PM – 10:30 PM', moving: true, address: 'Sector 14 Park', phone: '+91 98765 40021', email: 'sunny.chaat@example.demo' },
+  { id: 22, name: 'Raju Kachori Wala', owner: 'Raju Verma', category: 'street-food', icon: '🫓', rating: 4.5, reviews: 143, distance: '2.4 km', lat: 28.4479, lng: 77.0288, available: false, price: '₹20–₹100', time: '8:00 AM – 12:00 PM', moving: false, address: 'Old DLF Colony', phone: '+91 98765 40022', email: 'raju.kachori@example.demo' },
+  { id: 23, name: 'Anand General Store', owner: 'Anand Bansal', category: 'general', icon: '🛒', rating: 4.6, reviews: 76, distance: '0.9 km', lat: 28.4612, lng: 77.0294, available: true, price: '₹10–₹500', time: '7:00 AM – 10:00 PM', moving: false, address: 'Sector 14 Market', phone: '+91 98765 40023', email: 'anand.store@example.demo' },
+  { id: 24, name: 'Gaonwala Fresh Milk', owner: 'Dinesh Jat', category: 'milk', icon: '🥛', rating: 4.9, reviews: 118, distance: '1.7 km', lat: 28.4535, lng: 77.0391, available: true, price: '₹25–₹120', time: '5:30 AM – 9:00 AM', moving: true, address: 'Sector 15 Extension', phone: '+91 98765 40024', email: 'dinesh.milk@example.demo' },
 ]
 
 const translations = {
@@ -445,6 +447,7 @@ function VendorCard({ vendor, onSelect, selected, onTrack, onContact, language }
         <div className="vendor-title"><h3>{translateText(vendor.name, language)}</h3>{vendor.moving && <span className="moving-pill">{uiTranslations[language]?.Moving || 'Moving'}</span>}</div>
         <p>{categoryTranslations[language]?.[vendor.category] || categories.find(c => c.id === vendor.category)?.name} · {vendor.distance}</p>
         <p className="vendor-location"><MapPin size={12} /> {translateText(vendor.address, language)}</p>
+        <p className="vendor-contact"><Phone size={12} /> {vendor.phone}</p>
         <div className="vendor-meta"><span><Star size={13} fill="#f7ad32" color="#f7ad32" /> {vendor.rating}</span><span>({vendor.reviews} {translateText('reviews', language)})</span><strong>{vendor.price}</strong></div>
         <div className="vendor-card-actions">
           <button type="button" onClick={(e) => { e.stopPropagation(); onContact(vendor) }}><Phone size={12} /> {uiTranslations[language]?.Contact || 'Contact'}</button>
@@ -453,6 +456,151 @@ function VendorCard({ vendor, onSelect, selected, onTrack, onContact, language }
       </div>
       <button className="card-arrow" aria-label={`View ${vendor.name}`}><ArrowRight size={18} /></button>
     </article>
+  )
+}
+
+function AdminView({ setMode }) {
+  const [session, setSession] = useState(null)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [tab, setTab] = useState('profiles')
+  const [profiles, setProfiles] = useState([])
+  const [reviews, setReviews] = useState([])
+  const [reports, setReports] = useState([])
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const loadData = async () => {
+    if (!supabase) return
+    setLoading(true)
+    setError('')
+    const [{ data: profileData, error: profileError }, { data: reviewData, error: reviewError }, { data: reportData, error: reportError }] = await Promise.all([
+      supabase.from('vendor_profiles').select('*').order('demo_key'),
+      supabase.from('reviews').select('*').order('created_at', { ascending: false }),
+      supabase.from('reports').select('*').order('created_at', { ascending: false }),
+    ])
+    if (profileError || reviewError || reportError) {
+      setError(profileError?.message || reviewError?.message || reportError?.message || 'Admin access denied.')
+    } else {
+      setProfiles(profileData || [])
+      setReviews(reviewData || [])
+      setReports(reportData || [])
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      if (data.session) loadData()
+    })
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession)
+      if (nextSession) loadData()
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const signIn = async event => {
+    event.preventDefault()
+    setError('')
+    setLoading(true)
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+    if (signInError) setError(signInError.message)
+    setLoading(false)
+  }
+
+  const signOut = async () => {
+    await supabase.auth.signOut()
+    setSession(null)
+  }
+
+  const setBlocked = async (profile, blocked) => {
+    const reason = blocked ? window.prompt('Reason for blocking this profile:') : null
+    if (blocked && (!reason || !reason.trim())) return
+    setLoading(true)
+    const { error: blockError } = await supabase.rpc('block_vendor_profile', {
+      p_demo_key: profile.demo_key,
+      p_blocked: blocked,
+      p_reason: reason,
+    })
+    if (blockError) setError(blockError.message)
+    else await loadData()
+    setLoading(false)
+  }
+
+  const deleteProfile = async profile => {
+    if (!window.confirm(`Permanently delete "${profile.name}"? This cannot be undone.`)) return
+    setLoading(true)
+    const { error: deleteError } = await supabase.rpc('delete_vendor_profile', {
+      p_demo_key: profile.demo_key,
+    })
+    if (deleteError) setError(deleteError.message)
+    else await loadData()
+    setLoading(false)
+  }
+
+  const updateReportStatus = async (report, status) => {
+    setLoading(true)
+    const { error: updateError } = await supabase.from('reports').update({ status }).eq('id', report.id)
+    if (updateError) setError(updateError.message)
+    else await loadData()
+    setLoading(false)
+  }
+
+  if (!supabaseConfigured) {
+    return (
+      <main className="admin-page">
+        <section className="admin-shell setup-card">
+          <LockKeyhole size={38} />
+          <h1>Secure Admin Setup Required</h1>
+          <p>Configure <strong>VITE_SUPABASE_URL</strong> and <strong>VITE_SUPABASE_ANON_KEY</strong>, then apply the included Supabase migration.</p>
+          <button onClick={() => setMode('customer')}>Back to vendor finder</button>
+        </section>
+      </main>
+    )
+  }
+
+  if (!session) {
+    return (
+      <main className="admin-page">
+        <section className="admin-login">
+          <div className="admin-login-mark"><ShieldCheck size={34} /></div>
+          <span className="admin-eyebrow">Protected administration</span>
+          <h1>Admin sign in</h1>
+          <p>Use the Supabase account that has been assigned the admin role.</p>
+          {error && <div className="admin-error"><AlertTriangle size={16} /> {error}</div>}
+          <form onSubmit={signIn}>
+            <label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
+            <label>Password<input type="password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
+            <button type="submit" disabled={loading}>{loading ? 'Signing in...' : 'Secure sign in'} <ArrowRight size={17} /></button>
+          </form>
+          <button className="admin-back" onClick={() => setMode('customer')}>Back to vendor finder</button>
+        </section>
+      </main>
+    )
+  }
+
+  return (
+    <main className="admin-page">
+      <section className="admin-shell">
+        <header className="admin-header">
+          <div><span className="admin-eyebrow"><ShieldCheck size={14} /> Supabase protected</span><h1>Vendor administration</h1></div>
+          <button onClick={signOut}><LogOut size={16} /> Sign out</button>
+        </header>
+        {error && <div className="admin-error"><AlertTriangle size={16} /> {error}</div>}
+        <nav className="admin-tabs">
+          <button className={tab === 'profiles' ? 'active' : ''} onClick={() => setTab('profiles')}>Profiles <strong>{profiles.length}</strong></button>
+          <button className={tab === 'reviews' ? 'active' : ''} onClick={() => setTab('reviews')}>Reviews <strong>{reviews.length}</strong></button>
+          <button className={tab === 'reports' ? 'active' : ''} onClick={() => setTab('reports')}>Reports <strong>{reports.filter(r => r.status === 'open').length}</strong></button>
+        </nav>
+        {loading && <div className="admin-loading">Loading secure data...</div>}
+        {tab === 'profiles' && <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Profile</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead><tbody>{profiles.map(profile => <tr key={profile.id}><td><strong>{profile.icon} {profile.name}</strong><small>{profile.owner_name} · {profile.category}</small></td><td>{profile.phone}<small>{profile.email}</small></td><td><span className={profile.blocked_at ? 'admin-status blocked' : 'admin-status active'}>{profile.blocked_at ? 'Blocked' : 'Active'}</span>{profile.blocked_reason && <small>{profile.blocked_reason}</small>}</td><td><div className="admin-profile-actions"><button className={profile.blocked_at ? 'admin-action unblock' : 'admin-action'} onClick={() => setBlocked(profile, !profile.blocked_at)}>{profile.blocked_at ? 'Unblock' : 'Block profile'}</button><button className="admin-action delete" onClick={() => deleteProfile(profile)}>Delete profile</button></div></td></tr>)}</tbody></table></div>}
+        {tab === 'reviews' && <div className="admin-list">{reviews.length ? reviews.map(review => <article key={review.id}><div><strong>{review.author_name}</strong><span>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span></div><p>{review.comment}</p><small>Demo key {review.demo_key} · {new Date(review.created_at).toLocaleString()}</small></article>) : <p className="admin-empty">No reviews submitted yet.</p>}</div>}
+        {tab === 'reports' && <div className="admin-list">{reports.length ? reports.map(report => <article key={report.id}><div><strong>Profile report · Demo key {report.demo_key}</strong><select value={report.status} onChange={e => updateReportStatus(report, e.target.value)}><option value="open">Open</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option></select></div><p>{report.reason}</p><small>{new Date(report.created_at).toLocaleString()}</small></article>) : <p className="admin-empty">No reports submitted yet.</p>}</div>}
+      </section>
+    </main>
   )
 }
 
@@ -482,6 +630,7 @@ function CustomerView({ t, setMode, onRegister, language }) {
   const [locating, setLocating] = useState(false)
   const [reviewText, setReviewText] = useState('')
   const [rating, setRating] = useState(5)
+  const [communityMessage, setCommunityMessage] = useState('')
 
   const vendors = useMemo(() => sampleVendors.filter(v => {
     const matchesCategory = category === 'all' || v.category === category
@@ -508,6 +657,37 @@ function CustomerView({ t, setMode, onRegister, language }) {
   const contactVendor = vendor => {
     setSelected(vendor)
     if (vendor.phone) window.location.href = `tel:${vendor.phone}`
+  }
+
+  const submitReview = async () => {
+    if (reviewText.trim().length < 3) {
+      setCommunityMessage('Please write at least 3 characters.')
+      return
+    }
+    if (supabase) {
+      const { error } = await supabase.from('reviews').insert({
+        demo_key: selected?.id || null,
+        rating,
+        comment: reviewText.trim(),
+        author_name: 'Community member',
+      })
+      setCommunityMessage(error ? `Review could not be submitted: ${error.message}` : 'Thank you. Your review was submitted.')
+    } else {
+      setCommunityMessage('Demo mode: connect Supabase to submit reviews securely.')
+    }
+    setReviewText('')
+  }
+
+  const submitReport = async () => {
+    if (!selected) return
+    const reason = window.prompt('Why should this vendor profile be reviewed?')
+    if (!reason || reason.trim().length < 3) return
+    if (supabase) {
+      const { error } = await supabase.from('reports').insert({ demo_key: selected.id, reason: reason.trim() })
+      setCommunityMessage(error ? `Report could not be submitted: ${error.message}` : 'Report submitted. Administrators can review it.')
+    } else {
+      setCommunityMessage('Demo mode: Supabase is required to submit reports.')
+    }
   }
 
   return (
@@ -548,13 +728,15 @@ function CustomerView({ t, setMode, onRegister, language }) {
               <button className="close-selected" onClick={() => setSelected(null)}><X size={16} /></button>
               <div className="selected-top"><div className="selected-avatar">{selected.icon}</div><div><span>{categoryTranslations[language]?.[selected.category] || categories.find(c => c.id === selected.category)?.name}</span><h3>{translateText(selected.name, language)}</h3><p><Star size={14} fill="#f7ad32" color="#f7ad32" /> {selected.rating} · {selected.reviews} {translateText('reviews', language)}</p></div></div>
               <div className="selected-location"><MapPin size={14} /><div><strong>{uiTranslations[language]?.Location || 'Location'}</strong><span>{translateText(selected.address, language)}, {translateText('Gurugram', language)}</span></div></div>
+              <div className="selected-contact"><Phone size={14} /><div><strong>{uiTranslations[language]?.Contact || 'Contact'}</strong><a href={`tel:${selected.phone?.replace(/[^\d+]/g, '')}`}>{selected.phone}</a>{selected.email && <a href={`mailto:${selected.email}`}>{selected.email}</a>}</div></div>
               <div className="status-line"><span className={selected.available ? 'open' : 'closed'}>{selected.available ? (uiTranslations[language]?.['Available now'] || 'Available now') : 'Closed now'}</span><span><Clock3 size={14} /> {selected.time}</span></div>
               <ListenButton text={`${selected.name}. ${selected.category}. Approximate prices ${selected.price}. ${selected.available ? 'Available now' : 'Currently closed'}. Located at ${selected.address}.`} />
               <div className="selected-actions">
                 <button className="call-btn" disabled={!selected.phone} onClick={() => selected.phone && (window.location.href = `tel:${selected.phone}`)}><Phone size={18} /> {selected.phone ? (uiTranslations[language]?.['Call Vendor'] || 'Call Vendor') : (uiTranslations[language]?.['Contact not added'] || 'Contact not added')}</button>
                 <button className="gps-btn" onClick={() => document.querySelector('.leaflet-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Navigation2 size={17} /> {uiTranslations[language]?.['GPS demo'] || 'GPS demo'}</button>
+                <button className="report-btn" type="button" onClick={submitReport} aria-label="Report profile"><AlertTriangle size={17} /></button>
               </div>
-              {!selected.phone && <small className="demo-phone">Demo profile — contact number not provided</small>}
+              <small className="demo-phone">Demo contact details — verify before real-world use</small>
             </aside>
           )}
         </div>
@@ -567,7 +749,8 @@ function CustomerView({ t, setMode, onRegister, language }) {
 
       <section className="reviews-section">
         <div><span className="eyebrow">{uiTranslations[language]?.Community || 'Community'}</span><h2>{uiTranslations[language]?.['Trusted by your neighbourhood'] || 'Trusted by your neighbourhood'}</h2></div>
-        <div className="review-composer"><div className="stars">{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRating(n)}><Star size={22} fill={n <= rating ? '#f7ad32' : 'none'} color={n <= rating ? '#f7ad32' : '#b7b7b7'} /></button>)}</div><input value={reviewText} onChange={e => setReviewText(e.target.value)} placeholder={uiTranslations[language]?.['Share your experience...'] || 'Share your experience...'} /><button onClick={() => setReviewText('')}><ArrowRight size={18} /></button></div>
+        <div className="review-composer"><div className="stars">{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRating(n)}><Star size={22} fill={n <= rating ? '#f7ad32' : 'none'} color={n <= rating ? '#f7ad32' : '#b7b7b7'} /></button>)}</div><input value={reviewText} onChange={e => setReviewText(e.target.value)} placeholder={uiTranslations[language]?.['Share your experience...'] || 'Share your experience...'} /><button onClick={submitReview}><ArrowRight size={18} /></button></div>
+        {communityMessage && <small className="community-message" role="status">{communityMessage}</small>}
       </section>
       <footer className="founders-footer">
         <div><Logo compact /><p>{translateText('Har Gali Ka Vendor, Ab Har Kisi Ki Pehchaan!', language)}</p></div>
@@ -634,11 +817,21 @@ function VendorView({ t, setMode, vendors, setVendors, language }) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState('customer')
+  const [mode, setMode] = useState(() => window.location.hash === '#admin' ? 'admin' : 'customer')
   const [language, setLanguage] = useState(() => localStorage.getItem('apnaLanguage') || 'en')
   const [languageOpen, setLanguageOpen] = useState(false)
   const t = translations[language]
   useEffect(() => { localStorage.setItem('apnaLanguage', language); document.documentElement.lang = language }, [language])
+  useEffect(() => {
+    const syncMode = () => setMode(window.location.hash === '#admin' ? 'admin' : 'customer')
+    window.addEventListener('hashchange', syncMode)
+    return () => window.removeEventListener('hashchange', syncMode)
+  }, [])
+
+  const changeMode = nextMode => {
+    window.location.hash = nextMode === 'admin' ? 'admin' : ''
+    setMode(nextMode)
+  }
 
   const languageNames = { en:'English', hi:'हिन्दी', pa:'ਪੰਜਾਬੀ', bn:'বাংলা', mr:'मराठी', gu:'ગુજરાતી', ta:'தமிழ்', te:'తెలుగు', kn:'ಕನ್ನಡ', ml:'മലയാളം' }
 
@@ -646,10 +839,10 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <Logo />
-        <nav className="main-nav"><button className={mode === 'customer' ? 'active' : ''} onClick={() => setMode('customer')}><Search size={16} />{t.customer}</button><button className={mode === 'vendor' ? 'active' : ''} onClick={() => setMode('vendor')}><Store size={16} />{t.vendor}</button></nav>
-        <div className="top-actions"><div className="language-picker"><button onClick={() => setLanguageOpen(!languageOpen)}><Languages size={18} /><span>{languageNames[language]}</span><ChevronDown size={14} /></button>{languageOpen && <div className="language-menu">{Object.entries(languageNames).map(([code,name]) => <button key={code} onClick={() => { setLanguage(code); setLanguageOpen(false) }} className={language === code ? 'active' : ''}>{name}{language === code && <Check size={14} />}</button>)}</div>}</div><GlobalListen language={language} languageName={languageNames[language]} /><button className="profile-button" onClick={() => setMode(mode === 'customer' ? 'vendor' : 'customer')}><UserRound size={18} /></button></div>
+        {mode !== 'admin' && <nav className="main-nav"><button className={mode === 'customer' ? 'active' : ''} onClick={() => changeMode('customer')}><Search size={16} />{t.customer}</button><button className={mode === 'vendor' ? 'active' : ''} onClick={() => changeMode('vendor')}><Store size={16} />{t.vendor}</button><button onClick={() => changeMode('admin')}><ShieldCheck size={16} />Admin</button></nav>}
+        <div className="top-actions"><div className="language-picker"><button onClick={() => setLanguageOpen(!languageOpen)}><Languages size={18} /><span>{languageNames[language]}</span><ChevronDown size={14} /></button>{languageOpen && <div className="language-menu">{Object.entries(languageNames).map(([code,name]) => <button key={code} onClick={() => { setLanguage(code); setLanguageOpen(false) }} className={language === code ? 'active' : ''}>{name}{language === code && <Check size={14} />}</button>)}</div>}</div><GlobalListen language={language} languageName={languageNames[language]} /><button className="profile-button" onClick={() => changeMode(mode === 'customer' ? 'vendor' : 'customer')}><UserRound size={18} /></button></div>
       </header>
-      {mode === 'customer' ? <CustomerView t={t} setMode={setMode} language={language} /> : <VendorView t={t} setMode={setMode} language={language} />}
+      {mode === 'customer' ? <CustomerView t={t} setMode={changeMode} language={language} /> : mode === 'vendor' ? <VendorView t={t} setMode={changeMode} language={language} /> : <AdminView setMode={changeMode} />}
     </div>
   )
 }
